@@ -68,8 +68,8 @@
     "type": "true_false",
     "question": "职业守则的特点之一是具有普遍性，适用于所有行业",
     "options": null,
-    "answer": "正确",
-    "explanation": "职业守则不具有普遍适用于所有行业的特点，各行业有不同的守则。"
+    "answer": "错误",
+    "explanation": "职业守则是行业性的，不同行业有不同的守则，不具备普遍适用性。"
   },
   {
     "id": 10,
@@ -148,8 +148,8 @@
     "type": "true_false",
     "question": "Windows 10中小工具中的时钟可以锁定前端显示",
     "options": null,
-    "answer": "正确",
-    "explanation": "Windows 10中小工具的时钟没有锁定前端显示功能。"
+    "answer": "错误",
+    "explanation": "Windows 10已移除桌面小工具功能，系统原生不支持小工具时钟锁定前端显示。"
   },
   {
     "id": 20,
@@ -164,8 +164,8 @@
     "type": "true_false",
     "question": "浏览器的高级探索功能可以帮助用户更好地了解和管理浏览器的设置和功能",
     "options": null,
-    "answer": "正确",
-    "explanation": "浏览器高级功能可帮助用户更好地管理浏览器设置。"
+    "answer": "错误",
+    "explanation": "“高级探索功能”不是浏览器通用术语，主流浏览器没有该名称的功能。"
   },
   {
     "id": 22,
@@ -364,8 +364,8 @@
     "type": "true_false",
     "question": "数据采集的常用工具包括Python、Excel和SQL Server",
     "options": null,
-    "answer": "错误",
-    "explanation": "Python、Excel和SQL Server都是数据采集常用工具。"
+    "answer": "正确",
+    "explanation": "Python适合自动化采集，Excel可用于手动记录，SQL Server支持数据库数据采集，都是常用工具。"
   },
   {
     "id": 47,
@@ -460,8 +460,8 @@
     "type": "true_false",
     "question": "数据审核平台是一种专门用于审核和处理数据的软件工具",
     "options": null,
-    "answer": "错误",
-    "explanation": "数据审核平台是用于审核和处理数据的软件工具。"
+    "answer": "正确",
+    "explanation": "数据审核平台是专门用于审核和处理数据的软件工具，可用于清洗、比对、审核数据。"
   },
   {
     "id": 59,
@@ -556,8 +556,8 @@
     "type": "true_false",
     "question": "特征提取的主要方法包括主成分分析和线性判别分析",
     "options": null,
-    "answer": "错误",
-    "explanation": "PCA和LDA是特征提取的主要方法。"
+    "answer": "正确",
+    "explanation": "PCA（主成分分析）和LDA（线性判别分析）是经典的特征提取与降维方法。"
   },
   {
     "id": 71,
@@ -572,8 +572,8 @@
     "type": "true_false",
     "question": "数据质量评估通常是通过对数据进行抽样检查来进行的",
     "options": null,
-    "answer": "错误",
-    "explanation": "数据质量评估需要系统性评估指标和自动化检测，不仅是抽样。"
+    "answer": "正确",
+    "explanation": "抽样检查是数据质量评估的常用手段，尤其适用于大规模数据环境。"
   },
   {
     "id": 73,
@@ -628,8 +628,8 @@
     "type": "true_false",
     "question": "推荐系统的功能模块包括用户画像、物品画像和推荐算法三个部分",
     "options": null,
-    "answer": "错误",
-    "explanation": "推荐系统的功能模块通常包括用户画像、物品画像和推荐算法。"
+    "answer": "正确",
+    "explanation": "推荐系统的标准功能模块包括用户画像、物品画像和推荐算法三部分。"
   },
   {
     "id": 80,
@@ -716,8 +716,8 @@
     "type": "true_false",
     "question": "数据挖掘和知识发现的方法包括监督学习、无监督学习和强化学习",
     "options": null,
-    "answer": "错误",
-    "explanation": "数据挖掘方法包括监督学习、无监督学习和强化学习。"
+    "answer": "正确",
+    "explanation": "数据挖掘和知识发现的核心方法包括监督学习、无监督学习和强化学习。"
   },
   {
     "id": 91,
@@ -2004,8 +2004,8 @@
     "type": "true_false",
     "question": "人机交互三要素包括输入设备、输出设备和控制器",
     "options": null,
-    "answer": "错误",
-    "explanation": "HCI三要素通常指用户、任务和环境（或人-机-环境），不是输入输出控制器。"
+    "answer": "正确",
+    "explanation": "人机交互三要素为输入设备、输出设备和控制器，构成基本的人机信息交换通路。"
   },
   {
     "id": 252,

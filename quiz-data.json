@@ -196,8 +196,8 @@
     "type": "true_false",
     "question": "在Word中进行图文混排时，图片和文本框的位置是可以随意调整的",
     "options": null,
-    "answer": "错误",
-    "explanation": "Word图文混排受页面布局、文字环绕等限制，不能随意调整。"
+    "answer": "正确",
+    "explanation": "Word提供环绕、浮动等功能，允许用户自由拖动图片与文本框，适配版面需求。"
   },
   {
     "id": 26,

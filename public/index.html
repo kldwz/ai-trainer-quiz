@@ -131,13 +131,44 @@ body{font-family:-apple-system,"SF Pro","PingFang SC",sans-serif;background:var(
 .action-btn:hover{border-color:var(--primary);color:var(--primary)}
 .action-btn.danger:hover{border-color:var(--danger);color:var(--danger)}
 @media(max-width:600px){.container{padding:12px}.question-card{padding:16px}.header h1{font-size:18px}.qn-grid{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}}
+
+/* Login Page */
+.login-overlay{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center}
+.login-overlay.hidden{display:none}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:40px;max-width:380px;width:90%;text-align:center}
+.login-box h2{font-size:22px;margin-bottom:6px}
+.login-box .subtitle{color:var(--text-dim);font-size:13px;margin-bottom:28px}
+.login-field{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:15px;outline:none;margin-bottom:14px;transition:border .2s}
+.login-field:focus{border-color:var(--primary)}
+.login-field::placeholder{color:var(--text-dim)}
+.login-btn{width:100%;padding:14px;border:none;border-radius:10px;background:var(--primary);color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:.2s}
+.login-btn:hover{background:#2563eb}
+.login-btn:disabled{opacity:.5;cursor:not-allowed}
+.login-error{color:var(--danger);font-size:13px;margin-bottom:12px;min-height:20px}
+.user-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:13px;color:var(--text-dim)}
+.logout-btn{background:none;border:1px solid var(--border);border-radius:16px;padding:4px 14px;color:var(--text-dim);cursor:pointer;font-size:12px;transition:.2s}
+.logout-btn:hover{border-color:var(--danger);color:var(--danger)}
 </style>
 </head>
 <body>
-<div class="container">
+
+<!-- Login Overlay -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2>AI训练师三级</h2>
+    <div class="subtitle">刷题系统 · 请登录</div>
+    <div class="login-error" id="loginError"></div>
+    <input class="login-field" id="loginUser" type="text" placeholder="用户名" autocomplete="username">
+    <input class="login-field" id="loginPass" type="password" placeholder="密码" autocomplete="current-password">
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">登 录</button>
+  </div>
+</div>
+
+<div class="container" id="mainApp" style="display:none">
   <div class="header">
     <h1>AI训练师（三级）刷题系统</h1>
     <div class="subtitle">以考代练 · 错题本 · 模拟考试</div>
+    <div class="user-bar"><span id="currentUser"></span><button class="logout-btn" onclick="doLogout()">退出登录</button></div>
     <div class="stats" id="stats"></div>
   </div>
 
@@ -165,7 +196,6 @@ body{font-family:-apple-system,"SF Pro","PingFang SC",sans-serif;background:var(
   <div id="questionArea"></div>
   <div class="nav-bar" id="navBar"></div>
   <div class="bottom-actions">
-    <button class="action-btn" onclick="migrateFromLocalStorage()">迁移浏览器数据</button>
     <button class="action-btn" onclick="openQN()">题号导航</button>
     <button class="action-btn" onclick="redoWrong()">重做错题</button>
     <button class="action-btn danger" onclick="resetSingleChoice()">重置单选题</button>
@@ -214,7 +244,53 @@ const typeClass={true_false:'tf',single_choice:'sc',multi_choice:'mc'};
 
 if(theme==='light')document.documentElement.setAttribute('data-theme','light');
 
-fetch('/api/progress').then(r=>r.json()).then(data=>{
+// Login functions
+function doLogin(){
+  const username=document.getElementById('loginUser').value.trim();
+  const password=document.getElementById('loginPass').value;
+  const errEl=document.getElementById('loginError');
+  const btn=document.getElementById('loginBtn');
+  if(!username||!password){errEl.textContent='请输入用户名和密码';return;}
+  errEl.textContent='';btn.disabled=true;btn.textContent='登录中...';
+  fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})})
+    .then(r=>r.json().then(d=>({status:r.status,data:d})))
+    .then(({status,data})=>{
+      if(status===200&&data.ok){
+        document.getElementById('currentUser').textContent='👤 '+data.username;
+        document.getElementById('loginOverlay').classList.add('hidden');
+        document.getElementById('mainApp').style.display='';
+        loadQuizData();
+      } else {
+        errEl.textContent=data.error||'登录失败';
+      }
+    })
+    .catch(()=>{errEl.textContent='网络错误'})
+    .finally(()=>{btn.disabled=false;btn.textContent='登 录';});
+}
+
+function doLogout(){
+  fetch('/api/logout',{method:'POST'}).then(()=>{
+    document.getElementById('loginOverlay').classList.remove('hidden');
+    document.getElementById('mainApp').style.display='none';
+    document.getElementById('loginPass').value='';
+  });
+}
+
+// Check login status on load
+fetch('/api/me').then(r=>r.json()).then(me=>{
+  if(me.loggedIn){
+    document.getElementById('currentUser').textContent='👤 '+me.username;
+    document.getElementById('loginOverlay').classList.add('hidden');
+    document.getElementById('mainApp').style.display='';
+    loadQuizData();
+  }
+});
+
+function loadQuizData(){
+fetch('/api/progress').then(r=>{
+  if(r.status===401){doLogout();return Promise.reject(new Error('未登录'));}
+  return r.json();
+}).then(data=>{
   answered=data.answered||{};
   wrongIds=new Set(Array.isArray(data.wrongIds)?data.wrongIds:[]);
   favIds=new Set(Array.isArray(data.favIds)?data.favIds:[]);
@@ -231,6 +307,7 @@ fetch('/api/progress').then(r=>r.json()).then(data=>{
   document.getElementById('stats').innerHTML=`<div class="stat-badge"><span class="num r">加载失败</span></div>`;
   document.getElementById('questionArea').innerHTML=`<div class="empty-state"><div class="icon">⚠️</div><p>${err.message}</p><p style="margin-top:12px;font-size:13px">请尝试 Cmd+Shift+R 强制刷新，或检查服务是否运行</p>`;
 });
+} // end loadQuizData
 
 // Debounced save (300ms)
 let saveTimer=null;
@@ -575,34 +652,7 @@ function resetAll(){
 }
 
 function migrateFromLocalStorage(){
-  try{
-    const ls={};
-    const keys=['quiz_answered','quiz_wrong','quiz_fav','quiz_daily','quiz_positions','quiz_tags'];
-    keys.forEach(k=>{const v=localStorage.getItem(k);if(v)ls[k]=v;});
-    if(Object.keys(ls).length===0){alert('浏览器中没有本地数据，无需迁移。');return;}
-    let count=0,wrongCount=0,dayCount=0,tagCount=0;
-    if(ls.quiz_answered)try{count=Object.keys(JSON.parse(ls.quiz_answered)).length;}catch(e){}
-    if(ls.quiz_wrong)try{wrongCount=JSON.parse(ls.quiz_wrong).length;}catch(e){}
-    if(ls.quiz_daily)try{dayCount=Object.keys(JSON.parse(ls.quiz_daily)).length;}catch(e){}
-    if(ls.quiz_tags)try{tagCount=Object.keys(JSON.parse(ls.quiz_tags)).length;}catch(e){}
-    if(!confirm(`发现浏览器本地数据：\n- ${count} 条答题记录\n- ${wrongCount} 道错题\n- 每日统计：${dayCount} 天\n- 标注：${tagCount} 条\n\n确定要迁移到本地文件吗？`))return;
-    const progressData={
-      answered:ls.quiz_answered?JSON.parse(ls.quiz_answered):{},
-      wrongIds:ls.quiz_wrong?JSON.parse(ls.quiz_wrong):[],
-      favIds:ls.quiz_fav?JSON.parse(ls.quiz_fav):[],
-      dailyStats:ls.quiz_daily?JSON.parse(ls.quiz_daily):{},
-      positions:ls.quiz_positions?JSON.parse(ls.quiz_positions):{},
-      tagIds:ls.quiz_tags?JSON.parse(ls.quiz_tags):{}
-    };
-    fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(progressData)})
-      .then(r=>r.json())
-      .then(()=>{
-        keys.forEach(k=>localStorage.removeItem(k));
-        alert('迁移成功！共 '+count+' 条答题记录，'+wrongCount+' 道错题。');
-        location.reload();
-      })
-      .catch(err=>{alert('迁移失败：'+err.message);});
-  }catch(err){alert('迁移失败：'+err.message);}
+  // Removed: multi-user mode, migration no longer needed
 }
 
 function resetSingleChoice(){

@@ -252,7 +252,7 @@ function doLogin(){
   const btn=document.getElementById('loginBtn');
   if(!username||!password){errEl.textContent='请输入用户名和密码';return;}
   errEl.textContent='';btn.disabled=true;btn.textContent='登录中...';
-  fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})})
+  fetch('/api/login',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})})
     .then(r=>r.json().then(d=>({status:r.status,data:d})))
     .then(({status,data})=>{
       if(status===200&&data.ok){
@@ -269,7 +269,7 @@ function doLogin(){
 }
 
 function doLogout(){
-  fetch('/api/logout',{method:'POST'}).then(()=>{
+  fetch('/api/logout',{method:'POST',credentials:'include'}).then(()=>{
     document.getElementById('loginOverlay').classList.remove('hidden');
     document.getElementById('mainApp').style.display='none';
     document.getElementById('loginPass').value='';
@@ -277,7 +277,7 @@ function doLogout(){
 }
 
 // Check login status on load
-fetch('/api/me').then(r=>r.json()).then(me=>{
+fetch('/api/me',{credentials:'include'}).then(r=>r.json()).then(me=>{
   if(me.loggedIn){
     document.getElementById('currentUser').textContent='👤 '+me.username;
     document.getElementById('loginOverlay').classList.add('hidden');
@@ -287,7 +287,7 @@ fetch('/api/me').then(r=>r.json()).then(me=>{
 });
 
 function loadQuizData(){
-fetch('/api/progress').then(r=>{
+fetch('/api/progress',{credentials:'include'}).then(r=>{
   if(r.status===401){doLogout();return Promise.reject(new Error('未登录'));}
   return r.json();
 }).then(data=>{
@@ -315,7 +315,7 @@ function saveState(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{
     const body=JSON.stringify({answered,wrongIds:[...wrongIds],favIds:[...favIds],dailyStats,positions,tagIds});
-    fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:body}).catch(()=>{});
+    fetch('/api/progress',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:body}).catch(e=>console.error('[saveState] sync failed:',e));
   },300);
 }
 

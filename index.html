@@ -256,6 +256,7 @@ function doLogin(){
     .then(r=>r.json().then(d=>({status:r.status,data:d})))
     .then(({status,data})=>{
       if(status===200&&data.ok){
+        localStorage.setItem('quiz_user_id',data.userId);
         document.getElementById('currentUser').textContent='👤 '+data.username;
         document.getElementById('loginOverlay').classList.add('hidden');
         document.getElementById('mainApp').style.display='';
@@ -269,6 +270,7 @@ function doLogin(){
 }
 
 function doLogout(){
+  localStorage.removeItem('quiz_user_id');
   fetch('/api/logout',{method:'POST',credentials:'include'}).then(()=>{
     document.getElementById('loginOverlay').classList.remove('hidden');
     document.getElementById('mainApp').style.display='none';
@@ -287,7 +289,8 @@ fetch('/api/me',{credentials:'include'}).then(r=>r.json()).then(me=>{
 });
 
 function loadQuizData(){
-fetch('/api/progress',{credentials:'include'}).then(r=>{
+  const uid=localStorage.getItem('quiz_user_id');
+  fetch('/api/progress?user_id='+encodeURIComponent(uid||''),{credentials:'include'}).then(r=>{
   if(r.status===401){doLogout();return Promise.reject(new Error('未登录'));}
   return r.json();
 }).then(data=>{
@@ -314,7 +317,10 @@ let saveTimer=null;
 function saveState(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{
-    const body=JSON.stringify({answered,wrongIds:[...wrongIds],favIds:[...favIds],dailyStats,positions,tagIds});
+    const uid=localStorage.getItem('quiz_user_id');
+    const payload={answered,wrongIds:[...wrongIds],favIds:[...favIds],dailyStats,positions,tagIds};
+    if(uid)payload.user_id=uid;
+    const body=JSON.stringify(payload);
     fetch('/api/progress',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:body}).catch(e=>console.error('[saveState] sync failed:',e));
   },300);
 }

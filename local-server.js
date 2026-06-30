@@ -239,7 +239,7 @@ const server = http.createServer(async (req, res) => {
         'Content-Type': 'application/json',
         'Set-Cookie': `session=${sessionId}; HttpOnly; Path=/; Max-Age=${SESSION_TTL / 1000}; SameSite=Lax`,
       });
-      res.end(JSON.stringify({ ok: true, username: user.username }));
+      res.end(JSON.stringify({ ok: true, username: user.username, userId: user.id }));
     } catch (e) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: '服务器错误', detail: e.message }));
@@ -273,14 +273,16 @@ const server = http.createServer(async (req, res) => {
 
   // ---- GET /api/progress ----
   if (url === '/api/progress' && req.method === 'GET') {
+    const queryUserId = new URL(req.url, 'http://localhost').searchParams.get('user_id');
     const session = getSession(req.headers.cookie);
-    if (!session) {
+    const userId = queryUserId || session?.userId;
+    if (!userId) {
       res.writeHead(401, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: '未登录' }));
       return;
     }
     try {
-      const data = await loadProgress(session.userId);
+      const data = await loadProgress(userId);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(data));
     } catch (e) {
@@ -293,14 +295,15 @@ const server = http.createServer(async (req, res) => {
   // ---- POST /api/progress ----
   if (url === '/api/progress' && req.method === 'POST') {
     const session = getSession(req.headers.cookie);
-    if (!session) {
-      res.writeHead(401, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: '未登录' }));
-      return;
-    }
     try {
       const body = await parseBody(req);
-      await saveProgress(session.userId, body);
+      const userId = body.user_id || session?.userId;
+      if (!userId) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: '未登录' }));
+        return;
+      }
+      await saveProgress(userId, body);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true }));
     } catch (e) {
